@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canadian AI Resume Scorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">🍁</span>
+        <span class="brand-name">RésuméNorth</span>
+      </a>
+      <span class="nav-locale">Tuned for the Canadian market</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- LEFT: COMPOSER -->
+    <aside class="composer">
+      <div class="composer-head">
+        <h1 class="composer-title">Score your resume against any role.</h1>
+        <p class="composer-sub">Paste a job description and your resume. We grade the fit across five dimensions and flag what's holding you back.</p>
+      </div>
+
+      <div class="step">
+        <div class="step-label"><span class="step-no">1</span> Paste the job description</div>
+        <textarea id="job-description" class="textarea" placeholder="Paste the full job posting here…"></textarea>
+      </div>
+
+      <div class="step">
+        <div class="step-label"><span class="step-no">2</span> Add your resume</div>
+        <div class="tabs" role="tablist" aria-label="Resume input mode">
+          <button type="button" class="tab is-active" data-mode="paste" role="tab" aria-selected="true">Paste resume</button>
+          <button type="button" class="tab" data-mode="upload" role="tab" aria-selected="false">Upload PDF</button>
+        </div>
+
+        <div class="mode-pane" data-pane="paste">
+          <textarea id="resume-text" class="textarea" placeholder="Paste your resume text here…"></textarea>
+        </div>
+
+        <div class="mode-pane is-hidden" data-pane="upload">
+          <label class="dropzone" for="resume-file">
+            <span class="dropzone-icon" aria-hidden="true">↑</span>
+            <span class="dropzone-title">Choose a PDF file</span>
+            <span class="dropzone-hint">PDF only · parsed to text</span>
+            <input id="resume-file" class="file-input" type="file" accept="application/pdf,.pdf" />
+          </label>
+          <p id="file-status" class="file-status is-hidden"></p>
+        </div>
+      </div>
+
+      <button id="score-btn" type="button" class="primary-btn">
+        <span class="btn-label">Score My Resume</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+
+      <p id="input-error" class="inline-error is-hidden" role="alert"></p>
+    </aside>
+
+    <!-- RIGHT: REPORT -->
+    <section class="report">
+      <!-- Empty -->
+      <div id="results-empty" class="report-empty">
+        <div class="empty-meter" aria-hidden="true">
+          <span class="empty-band" style="background:#ef4444"></span>
+          <span class="empty-band" style="background:#f97316"></span>
+          <span class="empty-band" style="background:#f59e0b"></span>
+          <span class="empty-band" style="background:#00C2A8"></span>
+          <span class="empty-band" style="background:#22c55e"></span>
+        </div>
+        <h2 class="empty-title">Your report appears here</h2>
+        <p class="empty-copy">Run the scorer to see an overall score, a dimension-by-dimension breakdown, and a prioritized list of fixes.</p>
+      </div>
+
+      <!-- Error -->
+      <div id="results-error" class="report-error is-hidden" role="alert">
+        <span class="error-mark" aria-hidden="true">!</span>
+        <p id="results-error-msg" class="error-msg"></p>
+        <button type="button" class="ghost-btn" id="error-retry">Try again</button>
+      </div>
+
+      <!-- Results -->
+      <div id="results" class="results is-hidden">
+        <div class="verdict">
+          <div class="verdict-num">
+            <span class="big-score" id="overall-score">0</span>
+            <span class="big-of">/100</span>
+          </div>
+          <span class="verdict-chip" id="score-label">—</span>
+        </div>
+
+        <div class="meter">
+          <div class="meter-bands">
+            <span class="meter-band" style="flex:40;background:#ef4444"></span>
+            <span class="meter-band" style="flex:15;background:#f97316"></span>
+            <span class="meter-band" style="flex:15;background:#f59e0b"></span>
+            <span class="meter-band" style="flex:15;background:#00C2A8"></span>
+            <span class="meter-band" style="flex:15;background:#22c55e"></span>
+          </div>
+          <div class="meter-marker" id="meter-marker"><span class="meter-pin"></span></div>
+          <div class="meter-scale">
+            <span>0</span><span>40</span><span>55</span><span>70</span><span>85</span><span>100</span>
+          </div>
+        </div>
+
+        <p class="summary" id="summary"></p>
+
+        <h3 class="section-heading">Dimension breakdown</h3>
+        <div class="dimensions" id="dimensions"></div>
+
+        <h3 class="section-heading">What to do next</h3>
+        <div class="lists">
+          <div class="list-block" data-tone="gaps">
+            <h4 class="list-title">Top Gaps</h4>
+            <ul class="list" id="top-gaps"></ul>
+          </div>
+          <div class="list-block" data-tone="wins">
+            <h4 class="list-title">Quick Wins</h4>
+            <ul class="list" id="quick-wins"></ul>
+          </div>
+          <div class="list-block" data-tone="flags">
+            <h4 class="list-title">Canadian Flags</h4>
+            <ul class="list list-flags" id="canadian-flags"></ul>
+          </div>
+          <div class="list-block" data-tone="strengths">
+            <h4 class="list-title">Strengths</h4>
+            <ul class="list" id="strengths"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
