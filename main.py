@@ -30,7 +30,7 @@ def root():
 
 
 @app.post("/score")
-@limiter.limit("5/hour")
+@limiter.limit("50/hour")
 async def score(request: Request, body: ScoreRequest):
     if len(body.job_description.strip()) < 100:
         raise HTTPException(status_code=400, detail="Job description too short.")
